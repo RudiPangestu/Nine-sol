@@ -1,0 +1,15 @@
+Taruh aset PNG hasil Nano Banana di folder ini dengan nama persis:
+
+  yi_idle.png    - Yi berdiri (tampak samping, menghadap kanan)
+  yi_run.png     - Yi berlari (opsional; fallback ke yi_idle)
+  yi_attack.png  - Yi menebas (opsional; fallback ke yi_idle)
+  grunt.png      - prajurit musuh jarak dekat
+  drone.png      - drone penembak
+  boss.png       - boss Jian, Panglima Perbatasan
+  title.png      - artwork layar judul (16:9)
+  backdrop.png   - latar paralaks (16:9)
+
+Sprite karakter harus berlatar TRANSPARAN (PNG alpha) dan menghadap KANAN.
+Daftar prompt siap pakai ada di ../../../PROMPTS.md
+Semua file bersifat opsional — tanpa file ini game tetap jalan
+dengan grafis prosedural.

@@ -1,9 +1,10 @@
 # 九日 — Nine Sols: Analisis & Fan Tribute Game
 
-Proyek ini terdiri dari dua bagian:
+Proyek ini terdiri dari tiga bagian:
 
 1. **Analisis** game *Nine Sols* (dokumen ini).
-2. **Game tribute** 2D yang bisa dimainkan langsung di browser (`index.html`), dibangun dari nol dengan HTML5 Canvas + JavaScript murni tanpa library, yang mengimplementasikan mekanik-mekanik inti hasil analisis.
+2. **Game tribute versi web** yang bisa dimainkan langsung di browser (`index.html`), dibangun dari nol dengan HTML5 Canvas + JavaScript murni tanpa library.
+3. **Game tribute versi Unity** (`NineSolsUnity/`, Unity **6000.0.75f1**) — port lengkap mekanik yang sama ke C#, siap dibuka di Unity Editor. Mendukung aset gambar dari Nano Banana (lihat `PROMPTS.md`).
 
 > ⚠️ **Disclaimer**: Ini adalah proyek penggemar (fan tribute) untuk tujuan edukasi. *Nine Sols* adalah karya dan merek dagang **Red Candle Games**. Semua kode dan aset visual/audio di repo ini dibuat orisinal secara prosedural — tidak ada aset dari game aslinya yang digunakan.
 
@@ -108,10 +109,49 @@ python3 -m http.server 8000
 ### Struktur Kode
 
 ```
-index.html   — shell halaman + canvas
-game.js      — seluruh game (input, fisika, kombat, AI musuh & boss,
-               partikel, kamera, parallax, audio prosedural, UI, state)
-README.md    — dokumen ini
+index.html      — shell halaman + canvas (versi web)
+game.js         — seluruh game web (input, fisika, kombat, AI musuh & boss,
+                  partikel, kamera, parallax, audio prosedural, UI, state)
+PROMPTS.md      — prompt Nano Banana untuk membuat aset gambar
+NineSolsUnity/  — proyek Unity 6000.0.75f1 (lihat di bawah)
+README.md       — dokumen ini
 ```
 
 `game.js` diorganisir per-seksi: konstanta → util → input → audio → level → partikel → pemain → musuh → boss → proyektil & segel → kamera → render → game loop.
+
+---
+
+## Bagian 3 — Versi Unity (6000.0.75f1)
+
+Port lengkap game yang sama ke Unity di folder `NineSolsUnity/`, dengan mekanik identik: tangkis presisi (hitstop + slow-mo via `Time.timeScale`), talisman tempel-ledak, ekonomi Qi, pantulan proyektil, boss 2 fase dengan posture break.
+
+### Cara membuka & main
+
+1. Buka **Unity Hub** → *Add project from disk* → pilih folder `NineSolsUnity/` (butuh editor **6000.0.75f1**; versi 6000.0.x lain umumnya juga bisa).
+2. Tunggu impor selesai, buka scene apa pun (scene kosong/Untitled juga bisa — seluruh dunia dibangun dari kode lewat `Bootstrap.cs`).
+3. Tekan **Play**. Kontrol sama dengan versi web.
+
+Untuk build standalone: simpan scene kosong (File → Save As), masukkan ke *Build Profiles*, lalu build seperti biasa.
+
+### Arsitektur
+
+```
+Assets/Scripts/
+  Bootstrap.cs         — titik masuk: membangun game di scene apa pun
+  GameManager.cs       — state machine, level, latar paralaks, UI (IMGUI), waktu & musik
+  PlayerController.cs  — Yi: gerak, lompat ganda, dash, kombo, TANGKIS, talisman, heal
+  Foe.cs               — kelas dasar musuh (visual, HP bar, damage, telegraf)
+  Enemy.cs             — Grunt (melee bertelegraf) & Drone (penembak)
+  Boss.cs              — Jian: kombo/tusukan merah/lompatan/rentetan, 2 fase, posture
+  Projectile.cs        — bolt & gelombang kejut; bisa dipantulkan dengan tangkis
+  TalismanSeal.cs      — segel 符 tempel-ledak
+  Fx.cs                — percikan, cincin, teks melayang, sabetan
+  Sfx.cs               — seluruh audio disintesis prosedural (tanpa file audio)
+  SpriteBank.cs        — sprite prosedural + auto-load aset Nano Banana
+  CameraRig.cs         — kamera ikut/terkunci arena, goyangan, paralaks, ghost dash
+Assets/Editor/
+  SpriteImportSettings.cs — PNG di Resources/Sprites otomatis diimpor sebagai Sprite
+Assets/Resources/Sprites/ — taruh aset Nano Banana di sini (lihat PROMPTS.md)
+```
+
+**Aset Nano Banana bersifat opsional**: tanpa file PNG, game memakai grafis prosedural; begitu file dengan nama yang tepat ada di `Resources/Sprites/`, game otomatis memakainya (karakter, boss, layar judul, latar).
