@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>九日 Nine Sols — Three.js Fan Tribute</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='%23c93a2e'/></svg>">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #05070c;
+    font-family: system-ui, -apple-system, sans-serif; user-select: none; }
+  #app { position: fixed; inset: 0; }
+  canvas { display: block; }
+
+  #ui { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: absolute; top: 18px; left: 18px; }
+  .hpbox { width: 224px; height: 16px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(242,237,228,.5); padding: 1px; }
+  .hpfill { height: 100%; width: 100%;
+    background: linear-gradient(90deg, #ff6a5e, #ff4a3d);
+    box-shadow: 0 0 8px rgba(255,74,61,.7); transition: width .15s; }
+  .qiwrap { display: flex; gap: 8px; margin-top: 8px; }
+  .qiorb { width: 15px; height: 15px; border-radius: 50%;
+    background: rgba(0,0,0,.55); border: 1.5px solid #1d6f66; }
+  .qiorb.on { background: #3ce6d0; border-color: #3ce6d0;
+    box-shadow: 0 0 10px rgba(60,230,208,.8); }
+  .talbox { width: 152px; height: 7px; background: rgba(0,0,0,.55);
+    margin-top: 8px; padding: 1px; }
+  .talfill { height: 100%; width: 0; background: #ff4a3d; transition: width .1s; }
+  .talfill.full { background: #ffd166; box-shadow: 0 0 8px #ffd166; }
+  .tallabel { font-size: 11px; font-weight: 700; color: rgba(242,237,228,.6);
+    margin-top: 3px; }
+  .tallabel.full { color: #ffd166; }
+  .hint { position: fixed; top: 20px; right: 18px; font-size: 11px;
+    color: rgba(242,237,228,.35); font-weight: 600; }
+
+  /* ---------- bar boss ---------- */
+  .bosswrap { position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%);
+    width: 480px; text-align: center; display: none; }
+  .bossname { color: #f2ede4; font-size: 13px; font-weight: 700; margin-bottom: 6px;
+    letter-spacing: 1px; text-shadow: 0 0 8px rgba(255,74,61,.6); }
+  .bossbar { height: 12px; background: rgba(0,0,0,.6); border: 1px solid rgba(255,74,61,.4);
+    padding: 1px; }
+  .bossfill { height: 100%; width: 100%; background: #ff4a3d;
+    box-shadow: 0 0 10px rgba(255,74,61,.6); transition: width .12s; }
+  .bossfill.stagger { background: #3ce6d0; box-shadow: 0 0 10px rgba(60,230,208,.7); }
+
+  /* ---------- pip HP musuh & floaters ---------- */
+  .pips, .floaters { position: absolute; inset: 0; }
+  .pip { position: absolute; width: 36px; height: 4px; background: rgba(0,0,0,.6); }
+  .pipfill { height: 100%; background: #ff4a3d; }
+  .floater { position: absolute; transform: translate(-50%,-50%); font-weight: 800;
+    text-shadow: 0 1px 3px #000; white-space: nowrap; }
+
+  /* ---------- vignette ---------- */
+  .vignette { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center,
+      rgba(0,0,0,0) 45%, rgba(0,0,0,.5) 100%); }
+
+  /* ---------- overlay layar ---------- */
+  #overlay { position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; background: rgba(5,7,12,.55); }
+  .panel { text-align: center; padding: 30px; }
+  .title-cn { font-family: serif; font-size: 92px; font-weight: 900; color: #ff4a3d;
+    text-shadow: 0 0 30px rgba(255,74,61,.7), 0 0 60px rgba(255,74,61,.3); line-height: 1; }
+  .title-en { font-size: 30px; font-weight: 700; color: #f2ede4; letter-spacing: 6px;
+    margin-top: 8px; }
+  .title-tag { font-size: 13px; color: #3ce6d0; letter-spacing: 3px; margin-top: 8px; }
+  .lines { margin-top: 30px; color: rgba(242,237,228,.85); font-size: 14px;
+    font-weight: 600; line-height: 1.9; }
+  .lines b { color: #3ce6d0; } .rd { color: #ff4a3d; font-weight: 800; }
+  .start { margin-top: 26px; font-size: 18px; font-weight: 800; color: #ffd166;
+    animation: blink 1.3s ease-in-out infinite; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+  .disc { margin-top: 24px; font-size: 11px; color: rgba(242,237,228,.4); }
+  .glyph { font-family: serif; font-size: 78px; font-weight: 900; line-height: 1; }
+  .glyph.rd { color: #ff4a3d; text-shadow: 0 0 26px rgba(255,74,61,.7); }
+  .glyph.cy { color: #3ce6d0; text-shadow: 0 0 26px rgba(60,230,208,.7); }
+  .big { font-size: 26px; color: #f2ede4; font-weight: 700; margin-top: 20px;
+    letter-spacing: 1px; }
+  .sub { font-size: 15px; color: rgba(242,237,228,.8); margin-top: 14px; }
+  .sub.gold { color: #ffd166; font-weight: 700; }
+
+  #loading { position: fixed; inset: 0; display: flex; align-items: center;
+    justify-content: center; color: #3ce6d0; font-size: 18px; z-index: 20;
+    background: #05070c; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./lib/three.module.min.js"
+  }
+}
+</script>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="loading">memuat 九日…</div>
+  <script type="module">
+    import './src/main.js';
+    document.getElementById('loading').style.display = 'none';
+  </script>
+  <noscript>Game ini butuh JavaScript & WebGL.</noscript>
+</body>
+</html>

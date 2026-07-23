@@ -1,10 +1,11 @@
 # 九日 — Nine Sols: Analisis & Fan Tribute Game
 
-Proyek ini terdiri dari tiga bagian:
+Proyek ini terdiri dari empat bagian:
 
 1. **Analisis** game *Nine Sols* (dokumen ini).
 2. **Game tribute versi web** yang bisa dimainkan langsung di browser (`index.html`), dibangun dari nol dengan HTML5 Canvas + JavaScript murni tanpa library.
 3. **Game tribute versi Unity** (`NineSolsUnity/`, Unity **6000.0.75f1**) — port lengkap mekanik yang sama ke C#, siap dibuka di Unity Editor. Mendukung aset gambar dari Nano Banana (lihat `PROMPTS.md`).
+4. **Game tribute versi Three.js** (`NineSolsThree/`) — **2.5D**: gameplay 2D menyamping dirender penuh 3D (kedalaman berlapis, pencahayaan, kabut, bloom neon) dengan karakter berartikulasi & animasi prosedural. Lihat `NineSolsThree/README.md` dan `NineSolsThree/PROMPT.md`.
 
 > ⚠️ **Disclaimer**: Ini adalah proyek penggemar (fan tribute) untuk tujuan edukasi. *Nine Sols* adalah karya dan merek dagang **Red Candle Games**. Semua kode dan aset visual/audio di repo ini dibuat orisinal secara prosedural — tidak ada aset dari game aslinya yang digunakan.
 
@@ -155,3 +156,34 @@ Assets/Resources/Sprites/ — taruh aset Nano Banana di sini (lihat PROMPTS.md)
 ```
 
 **Aset Nano Banana bersifat opsional**: tanpa file PNG, game memakai grafis prosedural; begitu file dengan nama yang tepat ada di `Resources/Sprites/`, game otomatis memakainya (karakter, boss, layar judul, latar).
+
+---
+
+## Bagian 4 — Versi Three.js (2.5D)
+
+Port ketiga di folder `NineSolsThree/`: gameplay 2D menyamping yang sama, tapi dirender **penuh 3D** dengan Three.js untuk visual "sebagus mungkin" — kedalaman berlapis (bambu → pagoda/pilon → bulan merah → bintang), pencahayaan + kabut, dan **bloom neon** khas taopunk. Karakter adalah model 3D **berartikulasi** dengan animasi prosedural per state (idle/lari/serang/tangkis/dash), dibuat setia ke desain aslinya: Yi si kucing humanoid berjaket merah bermata cyan, grunt mesin bermata merah, drone, dan boss Jian bertanduk dengan zirah berukir garis merah.
+
+### Cara membuka & main
+
+Butuh server lokal (ES module tidak jalan dari `file://`):
+
+```bash
+cd NineSolsThree
+python3 -m http.server 8000
+# buka http://localhost:8000
+```
+
+Three.js sudah di-*vendor* lokal (`lib/`) — tanpa build step, tanpa `npm install`, tanpa CDN. Kontrol sama dengan versi web.
+
+### Arsitektur
+
+```
+NineSolsThree/
+  PROMPT.md      — prompt detail untuk membuat ulang game ini (deliverable terpisah)
+  index.html     — importmap + HUD/overlay HTML/CSS + entry module
+  lib/           — Three.js r185 + addon post-processing (bloom)
+  src/           — main, config, input, audio, world, characters,
+                   player, enemies, boss, projectiles, fx, ui
+```
+
+Logika gameplay memakai koordinat piksel identik dengan versi Canvas 2D, dipetakan ke dunia 3D lewat `toWorld()` (1 unit = 32 px); gameplay di z=0, dekorasi di z negatif untuk parallax alami dari kamera perspektif. `PROMPT.md` berisi spek lengkap yang bisa dipakai ulang di tool AI lain (mis. Antigravity).
